@@ -10,6 +10,14 @@ import pandas as pd
 import paho.mqtt.client as mqtt
 import streamlit as st
 
+from ui_components import (
+    CUSTOM_CSS,
+    render_header,
+    render_kpi_card,
+    render_sidebar_section,
+    render_sidebar_row,
+)
+
 
 BROKER_HOST = "10.67.253.201"
 BROKER_PORT = 1883
@@ -95,9 +103,8 @@ def detect_spikes(data, threshold=3.0):
     return np.where(z_scores > threshold)[0].tolist()
 
 
-st.set_page_config(page_title="Motor Monitoring Dashboard", page_icon="⚙️", layout="wide")
-st.title("ESP32 Motor Monitoring Dashboard")
-st.caption("Live MQTT telemetry · GY-61 vibration · IR RPM · L298N motor control · CSV data logging · Real-time Analytics")
+st.set_page_config(page_title="Motor Monitoring System | Industrial SCADA", page_icon="⚙️", layout="wide")
+st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 client = mqtt_client_resource()
 
@@ -161,7 +168,12 @@ def check_alerts(latest, history):
 
 
 with st.sidebar:
-    st.header("Motor controls")
+    # 1. SYSTEM
+    st.markdown(render_sidebar_section("SYSTEM", "⚙️"), unsafe_allow_html=True)
+    st.caption("Active Mode: **Live Operational SCADA**")
+
+    # 2. MOTOR CONTROL
+    st.markdown(render_sidebar_section("MOTOR CONTROL", "⚡"), unsafe_allow_html=True)
     col_a, col_b = st.columns(2)
     with col_a:
         if st.button("START", type="primary", use_container_width=True):
@@ -170,67 +182,70 @@ with st.sidebar:
         if st.button("STOP", type="secondary", use_container_width=True):
             send_command("STOP")
 
-    speed = st.slider("Motor PWM", min_value=0, max_value=255, value=150)
-    if st.button("Set speed", use_container_width=True):
+    speed = st.slider("Motor PWM (0-255)", min_value=0, max_value=255, value=150)
+    if st.button("Set Speed", use_container_width=True):
         send_command(f"SPEED {speed}")
 
-    st.divider()
-    st.subheader("Direction")
-    col_a, col_b = st.columns(2)
-    with col_a:
-        if st.button("Forward", use_container_width=True):
+    st.markdown("<div style='height: 4px;'></div>", unsafe_allow_html=True)
+    col_dir_a, col_dir_b = st.columns(2)
+    with col_dir_a:
+        if st.button("Forward (FWD)", use_container_width=True):
             send_command("DIR FWD")
-    with col_b:
-        if st.button("Reverse", use_container_width=True):
+    with col_dir_b:
+        if st.button("Reverse (REV)", use_container_width=True):
             send_command("DIR REV")
 
-    st.divider()
-    st.subheader("Automatic tests")
-    sweep_start = st.number_input("Sweep start PWM", 0, 255, 80)
-    sweep_end = st.number_input("Sweep end PWM", 0, 255, 255)
-    sweep_step = st.number_input("Sweep step", 1, 255, 15)
-    sweep_hold = st.number_input("Hold per step (seconds)", 1, 300, 5)
-    if st.button("Start PWM sweep", use_container_width=True):
-        send_command(f"SWEEP {sweep_start} {sweep_end} {sweep_step} {sweep_hold}")
+    st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
+    with st.expander("Automated Tests (Sweep / Ramp)", expanded=False):
+        sweep_start = st.number_input("Sweep start PWM", 0, 255, 80)
+        sweep_end = st.number_input("Sweep end PWM", 0, 255, 255)
+        sweep_step = st.number_input("Sweep step", 1, 255, 15)
+        sweep_hold = st.number_input("Hold per step (seconds)", 1, 300, 5)
+        if st.button("Start PWM sweep", use_container_width=True):
+            send_command(f"SWEEP {sweep_start} {sweep_end} {sweep_step} {sweep_hold}")
 
-    ramp_start = st.number_input("Ramp start PWM", 0, 255, 80)
-    ramp_end = st.number_input("Ramp end PWM", 0, 255, 220)
-    ramp_duration = st.number_input("Ramp duration (seconds)", 1, 600, 10)
-    if st.button("Start acceleration ramp", use_container_width=True):
-        send_command(f"RAMP {ramp_start} {ramp_end} {ramp_duration}")
+        st.divider()
+        ramp_start = st.number_input("Ramp start PWM", 0, 255, 80)
+        ramp_end = st.number_input("Ramp end PWM", 0, 255, 220)
+        ramp_duration = st.number_input("Ramp duration (seconds)", 1, 600, 10)
+        if st.button("Start acceleration ramp", use_container_width=True):
+            send_command(f"RAMP {ramp_start} {ramp_end} {ramp_duration}")
 
-    if st.button("Abort test", use_container_width=True):
-        send_command("ABORT")
+        st.divider()
+        if st.button("Abort test", use_container_width=True):
+            send_command("ABORT")
 
-    st.divider()
-    st.subheader("Alert Thresholds")
-    ALERT_THRESHOLDS["total_rms"] = st.number_input("Max Total RMS", 0.0, 500.0, ALERT_THRESHOLDS["total_rms"])
-    ALERT_THRESHOLDS["rpm_max"] = st.number_input("Max RPM", 0, 10000, ALERT_THRESHOLDS["rpm_max"])
-    ALERT_THRESHOLDS["vibration_spike"] = st.number_input("Vibration Spike Δ", 0.0, 200.0, ALERT_THRESHOLDS["vibration_spike"])
+    # 3. MONITORING & THRESHOLDS
+    st.markdown(render_sidebar_section("MONITORING", "📡"), unsafe_allow_html=True)
+    with st.expander("Alert Thresholds", expanded=False):
+        ALERT_THRESHOLDS["total_rms"] = st.number_input("Max Total RMS", 0.0, 500.0, ALERT_THRESHOLDS["total_rms"])
+        ALERT_THRESHOLDS["rpm_max"] = st.number_input("Max RPM", 0, 10000, ALERT_THRESHOLDS["rpm_max"])
+        ALERT_THRESHOLDS["vibration_spike"] = st.number_input("Vibration Spike Δ", 0.0, 200.0, ALERT_THRESHOLDS["vibration_spike"])
 
-    st.divider()
-    st.subheader("Data Export")
     hist_data = load_historical_data()
     if not hist_data.empty:
         csv = hist_data.to_csv(index=False)
         st.download_button(
-            "Download CSV (last 7 days)",
+            "📥 Download Telemetry (7D)",
             csv,
             f"motor_data_{datetime.now().strftime('%Y%m%d')}.csv",
             "text/csv",
             use_container_width=True,
         )
-        st.caption(f"Historical records: {len(hist_data)}")
+        st.caption(f"Historical records: {len(hist_data):,}")
     else:
         st.caption("No historical data found")
 
-    st.divider()
-    st.subheader("Connection")
+    # 4. SYSTEM INFORMATION
+    st.markdown(render_sidebar_section("SYSTEM INFORMATION", "ℹ️"), unsafe_allow_html=True)
     mqtt_state = "Connected" if client.is_connected() else "Disconnected"
-    st.caption(f"MQTT: {BROKER_HOST}:{BROKER_PORT} · **{mqtt_state}**")
-    st.caption(f"Live points: {st.session_state.data_count}")
     session_duration = int(time.time() - st.session_state.session_start)
-    st.caption(f"Session: {session_duration//60}m {session_duration%60}s")
+    
+    st.markdown(render_sidebar_row("MQTT Broker", f"{BROKER_HOST}:{BROKER_PORT}"), unsafe_allow_html=True)
+    st.markdown(render_sidebar_row("Broker Status", mqtt_state), unsafe_allow_html=True)
+    st.markdown(render_sidebar_row("Data Points", f"{st.session_state.data_count:,}"), unsafe_allow_html=True)
+    st.markdown(render_sidebar_row("Session Uptime", f"{session_duration//60}m {session_duration%60}s"), unsafe_allow_html=True)
+    st.markdown(render_sidebar_row("Hardware", "ESP32 + GY-61 + L298N"), unsafe_allow_html=True)
 
 
 @st.fragment(run_every="500ms")
@@ -267,15 +282,79 @@ def live_dashboard():
 
     check_alerts(latest, h)
 
+    # Render Modern SCADA Header
+    header_html = render_header(
+        title="MOTOR MONITORING SYSTEM",
+        subtitle="Industrial IoT · Predictive Maintenance",
+        mqtt_connected=client.is_connected(),
+        broker_info=f"{BROKER_HOST}:{BROKER_PORT}",
+        mode=latest.get("mode", status.get("mode", "--")),
+        motor_running=status.get("motor_running", False) if status else (latest.get("pwm", 0) > 0),
+        last_timestamp=datetime.now().strftime("%H:%M:%S") if latest else "--"
+    )
+    st.markdown(header_html, unsafe_allow_html=True)
+
     if not latest:
         st.info("Waiting for ESP32 telemetry. Check Wi-Fi, broker IP, and MQTT topics.")
         return
 
     if st.session_state.alerts:
         with st.container():
-            st.error("🚨 Active Alerts")
-            for alert in list(st.session_state.alerts)[:5]:
-                st.write(alert)
+            for alert in list(st.session_state.alerts)[:3]:
+                st.markdown(f'<div class="scada-alert-box">{alert}</div>', unsafe_allow_html=True)
+
+    # Clean Horizontal SCADA KPI Section
+    kpi1, kpi2, kpi3, kpi4 = st.columns(4)
+    with kpi1:
+        is_running = status.get("motor_running", False) if status else (latest.get("pwm", 0) > 0)
+        direction_val = latest.get("direction", status.get("direction", "FWD"))
+        state_badge = "RUNNING" if is_running else "STOPPED"
+        state_type = "teal" if is_running else "red"
+        st.markdown(render_kpi_card(
+            label="Motor State",
+            value=state_badge,
+            unit="",
+            subtext=f"Direction: {direction_val} · Mode: {latest.get('mode', '--')}",
+            badge=direction_val,
+            badge_type="blue" if direction_val == "FWD" else "amber"
+        ), unsafe_allow_html=True)
+
+    with kpi2:
+        current_rpm = latest.get('rpm', 0.0)
+        rpm_badge_type = "teal" if current_rpm < 4500 else ("amber" if current_rpm < 5200 else "red")
+        st.markdown(render_kpi_card(
+            label="Rotational Speed",
+            value=f"{current_rpm:,.0f}",
+            unit="RPM",
+            subtext="Optical IR Pulse Sensor",
+            badge="ACTIVE" if current_rpm > 0 else "IDLE",
+            badge_type=rpm_badge_type
+        ), unsafe_allow_html=True)
+
+    with kpi3:
+        total_rms = latest.get('total_rms', 0.0)
+        rms_badge_type = "teal" if total_rms < 100 else ("amber" if total_rms < 150 else "red")
+        rms_status = "NORMAL" if total_rms < 100 else ("ELEVATED" if total_rms < 150 else "WARNING")
+        st.markdown(render_kpi_card(
+            label="Total Vibration RMS",
+            value=f"{total_rms:.2f}",
+            unit="RMS",
+            subtext=f"GY-61 Tri-axial Vector · Status: {rms_status}",
+            badge=rms_status,
+            badge_type=rms_badge_type
+        ), unsafe_allow_html=True)
+
+    with kpi4:
+        pwm_val = latest.get("pwm", 0)
+        duty_pct = (pwm_val / 255.0) * 100
+        st.markdown(render_kpi_card(
+            label="Commanded PWM",
+            value=f"{pwm_val}",
+            unit=f"/ 255",
+            subtext=f"Output Duty: {duty_pct:.1f}% · L298N",
+            badge=f"{duty_pct:.0f}%",
+            badge_type="blue"
+        ), unsafe_allow_html=True)
 
     tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
         "Overview", "Vibration Analysis", "RPM & Speed", "Frequency Domain", 
@@ -283,25 +362,19 @@ def live_dashboard():
     ])
 
     with tab1:
-        c1, c2, c3, c4 = st.columns(4)
-        c1.metric("Motor PWM", latest.get("pwm", 0))
-        c2.metric("RPM", f"{latest.get('rpm', 0):.1f}")
-        c3.metric("Total vibration RMS", f"{latest.get('total_rms', 0):.2f}")
-        c4.metric("Operating mode", latest.get("mode", "--"))
-
-        st.subheader("Vibration RMS by axis")
+        st.markdown('<div class="section-title">Tri-Axial Vibration Breakdown</div>', unsafe_allow_html=True)
         v1, v2, v3 = st.columns(3)
-        v1.metric("X RMS", f"{latest.get('x_rms', 0):.2f}", delta=f"{latest.get('x_rms', 0) - np.mean(list(h['x_rms'])[-10:]):.2f}" if len(h['x_rms']) > 10 else None)
-        v2.metric("Y RMS", f"{latest.get('y_rms', 0):.2f}", delta=f"{latest.get('y_rms', 0) - np.mean(list(h['y_rms'])[-10:]):.2f}" if len(h['y_rms']) > 10 else None)
-        v3.metric("Z RMS", f"{latest.get('z_rms', 0):.2f}", delta=f"{latest.get('z_rms', 0) - np.mean(list(h['z_rms'])[-10:]):.2f}" if len(h['z_rms']) > 10 else None)
+        v1.metric("X-Axis Vibration RMS", f"{latest.get('x_rms', 0):.2f}", delta=f"{latest.get('x_rms', 0) - np.mean(list(h['x_rms'])[-10:]):.2f}" if len(h['x_rms']) > 10 else None)
+        v2.metric("Y-Axis Vibration RMS", f"{latest.get('y_rms', 0):.2f}", delta=f"{latest.get('y_rms', 0) - np.mean(list(h['y_rms'])[-10:]):.2f}" if len(h['y_rms']) > 10 else None)
+        v3.metric("Z-Axis Vibration RMS", f"{latest.get('z_rms', 0):.2f}", delta=f"{latest.get('z_rms', 0) - np.mean(list(h['z_rms'])[-10:]):.2f}" if len(h['z_rms']) > 10 else None)
 
-        st.subheader("Peak-to-peak values")
+        st.markdown('<div class="section-title">Peak-to-Peak Excursions</div>', unsafe_allow_html=True)
         p1, p2, p3 = st.columns(3)
-        p1.metric("X P2P", latest.get("x_p2p", 0))
-        p2.metric("Y P2P", latest.get("y_p2p", 0))
-        p3.metric("Z P2P", latest.get("z_p2p", 0))
+        p1.metric("X Peak-to-Peak", latest.get("x_p2p", 0))
+        p2.metric("Y Peak-to-Peak", latest.get("y_p2p", 0))
+        p3.metric("Z Peak-to-Peak", latest.get("z_p2p", 0))
 
-        st.subheader("Mean ADC values")
+        st.markdown('<div class="section-title">ADC Mean Baselines</div>', unsafe_allow_html=True)
         m1, m2, m3 = st.columns(3)
         m1.metric("X Mean", f"{latest.get('x_mean', 0):.1f}")
         m2.metric("Y Mean", f"{latest.get('y_mean', 0):.1f}")

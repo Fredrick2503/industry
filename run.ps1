@@ -19,8 +19,8 @@ Start-Process pwsh -ArgumentList "-NoExit", "-Command", "python data_collector.p
 
 Start-Sleep -Seconds 3
 
-Write-Host "Starting dashboard..." -ForegroundColor Green
-Start-Process pwsh -ArgumentList "-NoExit", "-Command", "streamlit run realtime_dashboard.py" -WindowTitle "Dashboard"
+Write-Host "Starting Historical Analytics Dashboard..." -ForegroundColor Green
+Start-Process pwsh -ArgumentList "-NoExit", "-Command", "streamlit run analytics_dashboard.py" -WindowTitle "Historical Analytics Dashboard"
 
 Write-Host ""
 Write-Host "==========================================" -ForegroundColor Cyan

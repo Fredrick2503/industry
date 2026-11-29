@@ -15,7 +15,7 @@ def run_data_collector():
 
 def run_dashboard():
     return subprocess.Popen(
-        [sys.executable, "-m", "streamlit", "run", "realtime_dashboard.py"],
+        [sys.executable, "-m", "streamlit", "run", "analytics_dashboard.py"],
         cwd=Path(__file__).parent,
     )
 

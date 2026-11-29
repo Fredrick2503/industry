@@ -18,8 +18,8 @@ start "Data Collector" cmd /k "python data_collector.py"
 
 timeout /t 3 /nobreak >nul
 
-echo Starting dashboard...
-start "Dashboard" cmd /k "streamlit run realtime_dashboard.py"
+echo Starting Historical Analytics Dashboard...
+start "Historical Analytics Dashboard" cmd /k "streamlit run analytics_dashboard.py"
 
 echo.
 echo ==========================================
