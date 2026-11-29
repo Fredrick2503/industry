@@ -30,7 +30,7 @@ echo [2/4] Installing Python packages...
 call ".venv\Scripts\activate.bat"
 python -m pip install --upgrade pip
 if errorlevel 1 goto :error
-pip install -r requirements_mqtt_dashboard.txt
+pip install -r requirements.txt
 if errorlevel 1 goto :error
 
 if not exist "mosquitto.conf" (
@@ -64,7 +64,7 @@ echo [4/4] Starting Streamlit dashboard...
 echo Dashboard URL: http://localhost:8501
 echo Keep this window open while using the dashboard.
 echo.
-streamlit run motor_dashboard.py
+streamlit run realtime_dashboard.py
 
 goto :eof
 
