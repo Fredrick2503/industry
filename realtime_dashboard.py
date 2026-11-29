@@ -11,7 +11,7 @@ import paho.mqtt.client as mqtt
 import streamlit as st
 
 
-BROKER_HOST = "172.30.241.42"
+BROKER_HOST = "10.67.253.201"
 BROKER_PORT = 1883
 TOPIC_TELEMETRY = "motor/telemetry"
 TOPIC_COMMAND = "motor/command"

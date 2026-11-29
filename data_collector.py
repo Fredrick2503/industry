@@ -7,7 +7,7 @@ from pathlib import Path
 import paho.mqtt.client as mqtt
 
 
-BROKER_HOST = "172.30.241.42"
+BROKER_HOST = "10.67.253.201"
 BROKER_PORT = 1883
 TOPIC_TELEMETRY = "motor/telemetry"
 TOPIC_STATUS = "motor/status"

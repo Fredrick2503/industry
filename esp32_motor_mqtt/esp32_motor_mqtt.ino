@@ -13,7 +13,7 @@ const char* WIFI_PASSWORD = "123456789";
 
 // Use the computer's LAN IPv4 address where Mosquitto is running.
 // Do NOT use localhost or 127.0.0.1 here.
-const char* MQTT_BROKER = "172.30.241.42";
+const char* MQTT_BROKER = "10.67.253.201";
 const uint16_t MQTT_PORT = 1883;
 const char* MQTT_CLIENT_ID = "esp32_motor_monitor";
 

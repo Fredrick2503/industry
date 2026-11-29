@@ -8,7 +8,7 @@ import streamlit as st
 
 # Python dashboard connects to the broker on THIS computer.
 # If Mosquitto runs on another machine, change BROKER_HOST.
-BROKER_HOST = "172.30.241.42"
+BROKER_HOST = "10.67.253.201"
 BROKER_PORT = 1883
 TOPIC_TELEMETRY = "motor/telemetry"
 TOPIC_COMMAND = "motor/command"

@@ -74,7 +74,7 @@ echo ==========================================
 echo Mosquitto configured for LAN access!
 echo ==========================================
 echo.
-echo ESP32 should now connect to: 172.30.241.42:1883
+echo ESP32 should now connect to: 10.67.253.201:1883
 echo.
 echo To test: mosquitto_sub -h 172.30.241.42 -t motor/telemetry -v
 echo.
